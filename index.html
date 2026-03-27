@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SODET — Soluciones digitales para tu negocio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:       #0A0A0F;
+      --bg2:      #111118;
+      --bg3:      #17171F;
+      --border:   rgba(123,47,190,0.18);
+      --border2:  rgba(123,47,190,0.35);
+      --purple:   #7B2FBE;
+      --purple-l: #9B4DCA;
+      --text:     #F0EEF8;
+      --text-2:   #9B8FBF;
+      --text-3:   #4A3F6B;
+      --font-h:   'Syne', sans-serif;
+      --font-b:   'DM Sans', sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font-b); font-size: 15px; line-height: 1.6; overflow-x: hidden; }
+    .glow { position: fixed; border-radius: 50%; filter: blur(120px); pointer-events: none; z-index: 0; }
+    .glow-1 { width: 500px; height: 500px; background: rgba(123,47,190,0.12); top: -100px; left: -100px; }
+    .glow-2 { width: 400px; height: 400px; background: rgba(75,26,122,0.10); bottom: 200px; right: -100px; }
+
+    /* WIZARD */
+    #wizard {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(8,8,12,0.92); backdrop-filter: blur(18px);
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+      transition: opacity .4s, visibility .4s;
+    }
+    #wizard.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .wizard-box {
+      background: var(--bg2); border: 0.5px solid var(--border2);
+      border-radius: 20px; padding: 48px 52px;
+      max-width: 720px; width: 100%; position: relative;
+      animation: wizardIn .5s cubic-bezier(.16,1,.3,1) both;
+    }
+    @keyframes wizardIn { from{opacity:0;transform:translateY(32px) scale(.97)} to{opacity:1;transform:none} }
+    .wizard-skip {
+      position: absolute; top: 20px; right: 24px;
+      background: transparent; border: none; font-family: var(--font-b);
+      font-size: 12px; color: var(--text-3); cursor: pointer;
+      display: flex; align-items: center; gap: 6px; transition: color .2s;
+    }
+    .wizard-skip:hover { color: var(--text-2); }
+    .wizard-progress { display: flex; gap: 6px; margin-bottom: 36px; }
+    .wizard-dot { height: 3px; border-radius: 3px; background: var(--border2); flex: 1; transition: background .3s; }
+    .wizard-dot.active { background: var(--purple-l); }
+    .wizard-step { display: none; }
+    .wizard-step.active { display: block; animation: stepIn .35s ease both; }
+    @keyframes stepIn { from{opacity:0;transform:translateX(18px)} to{opacity:1;transform:none} }
+    .wizard-label { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--purple-l); margin-bottom: 10px; }
+    .wizard-q { font-family: var(--font-h); font-size: clamp(22px,3vw,30px); font-weight: 700; color: var(--text); margin-bottom: 8px; line-height: 1.2; }
+    .wizard-hint { font-size: 13px; color: var(--text-3); margin-bottom: 32px; font-weight: 300; }
+    .biz-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 28px; }
+    .biz-card {
+      background: var(--bg3); border: 0.5px solid var(--border); border-radius: 12px;
+      padding: 18px 14px; cursor: pointer; transition: border-color .2s, background .2s;
+      text-align: center; user-select: none;
+    }
+    .biz-card:hover { border-color: var(--border2); background: #1C1C26; }
+    .biz-card.selected { border-color: var(--purple); background: rgba(123,47,190,.1); }
+    .biz-icon { font-size: 28px; margin-bottom: 8px; display: block; }
+    .biz-name { font-family: var(--font-h); font-size: 13px; font-weight: 600; color: var(--text); display: block; }
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 28px; }
+    .mode-card {
+      background: var(--bg3); border: 0.5px solid var(--border); border-radius: 14px;
+      padding: 24px 22px; cursor: pointer; transition: border-color .2s, background .2s; user-select: none;
+    }
+    .mode-card:hover { border-color: var(--border2); background: #1C1C26; }
+    .mode-card.selected { border-color: var(--purple); background: rgba(123,47,190,.1); }
+    .mode-icon { font-size: 28px; margin-bottom: 12px; display: block; }
+    .mode-title { font-family: var(--font-h); font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .mode-desc { font-size: 12px; color: var(--text-2); line-height: 1.55; font-weight: 300; }
+    .mode-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+    .mode-tag { font-size: 10px; padding: 2px 8px; border-radius: 100px; background: rgba(123,47,190,.12); color: #B07AE0; border: 0.5px solid rgba(123,47,190,.25); font-weight: 500; }
+    .wizard-btn {
+      background: var(--purple); color: #fff; border: none; padding: 14px 32px;
+      border-radius: 10px; font-family: var(--font-b); font-size: 14px; font-weight: 500;
+      cursor: pointer; transition: all .2s; opacity: .4; pointer-events: none;
+    }
+    .wizard-btn.ready { opacity: 1; pointer-events: all; }
+    .wizard-btn.ready:hover { background: var(--purple-l); transform: translateY(-1px); }
+    .wizard-back { background: transparent; color: var(--text-3); border: none; font-family: var(--font-b); font-size: 13px; cursor: pointer; margin-right: 14px; transition: color .2s; }
+    .wizard-back:hover { color: var(--text-2); }
+
+    /* HOMEPAGE */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 1; }
+    nav { position: sticky; top: 0; z-index: 100; background: rgba(10,10,15,0.88); backdrop-filter: blur(16px); border-bottom: 0.5px solid var(--border); }
+    .nav-inner { max-width: 1100px; margin: 0 auto; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .logo-mark { width: 34px; height: 34px; background: var(--purple); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: var(--font-h); font-weight: 700; font-size: 17px; color: #fff; }
+    .logo-name { font-family: var(--font-h); font-size: 18px; font-weight: 700; color: var(--text); letter-spacing: .06em; }
+    .nav-links { display: flex; align-items: center; gap: 32px; }
+    .nav-links a { font-size: 13px; color: var(--text-2); text-decoration: none; transition: color .2s; }
+    .nav-links a:hover { color: var(--text); }
+    .btn-nav { background: var(--purple); color: #fff; border: none; padding: 9px 20px; border-radius: 8px; font-family: var(--font-b); font-size: 13px; font-weight: 500; cursor: pointer; transition: background .2s; text-decoration: none; }
+    .btn-nav:hover { background: var(--purple-l); }
+    .hero { padding: 100px 0 80px; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(123,47,190,.1); border: 0.5px solid var(--border2); border-radius: 100px; padding: 6px 16px; font-size: 12px; color: var(--purple-l); font-weight: 500; letter-spacing: .04em; margin-bottom: 28px; }
+    .hero-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--purple-l); animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+    .hero h1 { font-family: var(--font-h); font-size: clamp(38px,5vw,60px); font-weight: 700; line-height: 1.1; color: var(--text); margin-bottom: 20px; max-width: 680px; }
+    .hero h1 em { font-style: normal; color: var(--purple-l); }
+    .hero p { font-size: 17px; color: var(--text-2); line-height: 1.75; max-width: 500px; margin-bottom: 40px; font-weight: 300; }
+    .hero-cta { display: flex; gap: 12px; align-items: center; }
+    .btn-primary { background: var(--purple); color: #fff; border: none; padding: 14px 28px; border-radius: 10px; font-family: var(--font-b); font-size: 14px; font-weight: 500; cursor: pointer; transition: all .2s; text-decoration: none; display: inline-block; }
+    .btn-primary:hover { background: var(--purple-l); transform: translateY(-1px); }
+    .btn-ghost { background: transparent; color: var(--text-2); border: 0.5px solid var(--border2); padding: 14px 28px; border-radius: 10px; font-family: var(--font-b); font-size: 14px; cursor: pointer; transition: all .2s; text-decoration: none; display: inline-block; }
+    .btn-ghost:hover { color: var(--text); border-color: var(--purple); }
+    .stats { display: flex; gap: 48px; padding: 36px 0; border-top: 0.5px solid var(--border); margin-top: 60px; }
+    .stat-num { font-family: var(--font-h); font-size: 28px; font-weight: 700; color: var(--text); display: block; }
+    .stat-label { font-size: 13px; color: var(--text-3); }
+    .section { padding: 80px 0; }
+    .section-tag { font-size: 11px; font-weight: 600; color: var(--purple-l); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 12px; display: block; }
+    .section-h { font-family: var(--font-h); font-size: clamp(24px,3vw,34px); font-weight: 700; color: var(--text); margin-bottom: 8px; line-height: 1.2; }
+    .section-sub { font-size: 15px; color: var(--text-2); font-weight: 300; margin-bottom: 48px; max-width: 500px; }
+    .grid-plantillas { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+    .card-plantilla { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 14px; overflow: hidden; cursor: pointer; transition: border-color .25s, transform .25s; text-decoration: none; display: block; }
+    .card-plantilla:hover { border-color: var(--purple); transform: translateY(-3px); }
+    .card-plantilla.highlighted { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(123,47,190,.25); animation: highlightPulse 1s ease 3; }
+    @keyframes highlightPulse { 0%,100%{box-shadow:0 0 0 3px rgba(123,47,190,.25)} 50%{box-shadow:0 0 0 10px rgba(123,47,190,0)} }
+    .card-preview { height: 120px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; border-bottom: 0.5px solid var(--border); }
+    .card-preview-icon { font-size: 36px; position: relative; z-index: 1; }
+    .card-preview-glow { position: absolute; width: 80px; height: 80px; border-radius: 50%; filter: blur(30px); opacity: .4; }
+    .card-body { padding: 18px 20px; }
+    .card-title { font-family: var(--font-h); font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+    .card-desc { font-size: 12px; color: var(--text-2); line-height: 1.55; margin-bottom: 14px; font-weight: 300; }
+    .card-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag { font-size: 10px; font-weight: 600; padding: 3px 10px; border-radius: 100px; letter-spacing: .03em; }
+    .tag-back { background: rgba(123,47,190,.15); color: #B07AE0; border: 0.5px solid rgba(123,47,190,.3); }
+    .tag-land { background: rgba(55,138,221,.12); color: #6EAEE8; border: 0.5px solid rgba(55,138,221,.25); }
+    .tag-feat { background: rgba(29,158,117,.12); color: #4ECBA0; border: 0.5px solid rgba(29,158,117,.25); }
+    .steps { display: flex; flex-direction: column; }
+    .step { display: grid; grid-template-columns: 60px 1fr; gap: 24px; padding: 32px 0; border-bottom: 0.5px solid var(--border); align-items: start; }
+    .step:last-child { border-bottom: none; }
+    .step-num { font-family: var(--font-h); font-size: 13px; font-weight: 700; color: var(--purple-l); width: 44px; height: 44px; border: 0.5px solid var(--border2); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+    .step-title { font-family: var(--font-h); font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+    .step-desc { font-size: 14px; color: var(--text-2); font-weight: 300; }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 60px; align-items: start; }
+    .contact-left h2 { font-family: var(--font-h); font-size: clamp(22px,2.5vw,30px); font-weight: 700; color: var(--text); margin-bottom: 14px; line-height: 1.25; }
+    .contact-left p { font-size: 14px; color: var(--text-2); line-height: 1.75; font-weight: 300; margin-bottom: 32px; }
+    .info-item { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 18px; }
+    .info-icon { width: 36px; height: 36px; flex-shrink: 0; background: rgba(123,47,190,.1); border: 0.5px solid var(--border2); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+    .info-text strong { display: block; font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+    .info-text span { font-size: 12px; color: var(--text-3); }
+    .form-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 16px; padding: 32px; }
+    .form-row { margin-bottom: 16px; }
+    .form-row label { display: block; font-size: 12px; color: var(--text-3); margin-bottom: 7px; font-weight: 500; letter-spacing: .03em; text-transform: uppercase; }
+    .form-row input, .form-row select, .form-row textarea { width: 100%; background: var(--bg3); border: 0.5px solid var(--border); border-radius: 9px; padding: 11px 14px; font-family: var(--font-b); font-size: 14px; color: var(--text); outline: none; transition: border-color .2s; appearance: none; }
+    .form-row input:focus, .form-row select:focus, .form-row textarea:focus { border-color: var(--purple); }
+    .form-row textarea { resize: none; height: 96px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-submit { width: 100%; background: var(--purple); color: #fff; border: none; padding: 14px; border-radius: 10px; font-family: var(--font-b); font-size: 14px; font-weight: 500; cursor: pointer; transition: all .2s; margin-top: 4px; }
+    .form-submit:hover { background: var(--purple-l); transform: translateY(-1px); }
+    .divider { height: 0.5px; background: var(--border); }
+    footer { border-top: 0.5px solid var(--border); padding: 28px 0; }
+    .footer-inner { max-width: 1100px; margin: 0 auto; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; }
+    .footer-copy { font-size: 12px; color: var(--text-3); }
+    .footer-right { font-size: 12px; color: var(--text-3); }
+    .footer-right span { color: var(--purple-l); }
+    .fade-in { opacity: 0; transform: translateY(20px); animation: fadeUp .6s ease forwards; }
+    .fade-in:nth-child(1){animation-delay:.05s} .fade-in:nth-child(2){animation-delay:.12s}
+    .fade-in:nth-child(3){animation-delay:.19s} .fade-in:nth-child(4){animation-delay:.26s}
+    .fade-in:nth-child(5){animation-delay:.33s} .fade-in:nth-child(6){animation-delay:.40s}
+    @keyframes fadeUp { to{opacity:1;transform:none} }
+    @media(max-width:900px){ .grid-plantillas{grid-template-columns:repeat(2,1fr)} .contact-grid{grid-template-columns:1fr;gap:40px} .biz-grid{grid-template-columns:repeat(2,1fr)} .wizard-box{padding:32px 24px} }
+    @media(max-width:600px){ .container{padding:0 20px} .nav-inner{padding:0 20px} .nav-links{display:none} .grid-plantillas{grid-template-columns:1fr} .hero h1{font-size:34px} .form-grid-2{grid-template-columns:1fr} .mode-grid{grid-template-columns:1fr} .biz-grid{grid-template-columns:repeat(2,1fr)} }
+  </style>
+</head>
+<body>
+
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+
+<!-- WIZARD -->
+<div id="wizard">
+  <div class="wizard-box">
+    <button class="wizard-skip" onclick="skipWizard()">Saltar ↗</button>
+    <div class="wizard-progress">
+      <div class="wizard-dot active" id="dot-1"></div>
+      <div class="wizard-dot" id="dot-2"></div>
+    </div>
+
+    <!-- Paso 1 -->
+    <div class="wizard-step active" id="step-1">
+      <div class="wizard-label">Paso 1 de 2</div>
+      <div class="wizard-q">¿Qué tipo de negocio tienes?</div>
+      <div class="wizard-hint">Selecciona el que mejor describe lo que haces.</div>
+      <div class="biz-grid">
+        <div class="biz-card" data-biz="barberia" onclick="selectBiz(this)">
+          <span class="biz-icon">✂️</span>
+          <span class="biz-name">Peluquería / Barbería</span>
+        </div>
+        <div class="biz-card" data-biz="restaurante" onclick="selectBiz(this)">
+          <span class="biz-icon">🍽️</span>
+          <span class="biz-name">Restaurante / Cafetería</span>
+        </div>
+        <div class="biz-card" data-biz="consultorio" onclick="selectBiz(this)">
+          <span class="biz-icon">🦷</span>
+          <span class="biz-name">Consultorio médico</span>
+        </div>
+        <div class="biz-card" data-biz="tienda" onclick="selectBiz(this)">
+          <span class="biz-icon">🛒</span>
+          <span class="biz-name">Tienda / Inventario</span>
+        </div>
+        <div class="biz-card" data-biz="taller" onclick="selectBiz(this)">
+          <span class="biz-icon">🔧</span>
+          <span class="biz-name">Taller / Servicio técnico</span>
+        </div>
+        <div class="biz-card" data-biz="estetica" onclick="selectBiz(this)">
+          <span class="biz-icon">💆</span>
+          <span class="biz-name">Estética / Spa</span>
+        </div>
+      </div>
+      <button class="wizard-btn" id="btn-step1" onclick="goStep2()">Continuar →</button>
+    </div>
+
+    <!-- Paso 2 -->
+    <div class="wizard-step" id="step-2">
+      <div class="wizard-label">Paso 2 de 2</div>
+      <div class="wizard-q">¿Qué quieres hacer con tu página?</div>
+      <div class="wizard-hint">Las dos opciones están disponibles para tu tipo de negocio.</div>
+      <div class="mode-grid">
+        <div class="mode-card" data-mode="landing" onclick="selectMode(this)">
+          <span class="mode-icon">🌐</span>
+          <div class="mode-title">Mostrar mi negocio</div>
+          <div class="mode-desc">Una página profesional donde tus clientes te encuentran, ven tus servicios y te contactan fácilmente.</div>
+          <div class="mode-tags">
+            <span class="mode-tag">Presencia digital</span>
+            <span class="mode-tag">Servicios</span>
+            <span class="mode-tag">Contacto</span>
+          </div>
+        </div>
+        <div class="mode-card" data-mode="gestion" onclick="selectMode(this)">
+          <span class="mode-icon">⚙️</span>
+          <div class="mode-title">Gestionar mi operación</div>
+          <div class="mode-desc">Panel de administración para manejar tu día a día desde cualquier dispositivo.</div>
+          <div class="mode-tags" id="mode-tags-gestion"></div>
+        </div>
+      </div>
+      <div>
+        <button class="wizard-back" onclick="goStep1()">← Volver</button>
+        <button class="wizard-btn" id="btn-step2" onclick="finishWizard()">Ver mi plantilla →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOMEPAGE -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <div class="logo-mark">S</div>
+      <span class="logo-name">SODET</span>
+    </a>
+    <div class="nav-links">
+      <a href="#plantillas">Plantillas</a>
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#contacto">Contacto</a>
+      <a href="#contacto" class="btn-nav">Solicitar demo</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+  <section class="hero">
+    <div class="hero-badge"><div class="hero-badge-dot"></div>Soluciones digitales para negocios locales</div>
+    <h1>Tu negocio,<br><em>online en días</em><br>— no en meses.</h1>
+    <p>Páginas web y sistemas de gestión listos para usar. Diseñados para que cualquier persona los maneje, sin necesitar un técnico.</p>
+    <div class="hero-cta">
+      <a href="#plantillas" class="btn-primary">Ver plantillas</a>
+      <a href="#contacto" class="btn-ghost">Hablar con nosotros</a>
+    </div>
+    <div class="stats">
+      <div><span class="stat-num">6</span><span class="stat-label">Plantillas disponibles</span></div>
+      <div><span class="stat-num">&lt;24h</span><span class="stat-label">Tiempo de respuesta</span></div>
+      <div><span class="stat-num">$0</span><span class="stat-label">Costo de mantenimiento inicial</span></div>
+    </div>
+  </section>
+</div>
+
+<div class="divider"></div>
+
+<div class="container">
+  <section class="section" id="plantillas">
+    <span class="section-tag">Plantillas</span>
+    <h2 class="section-h">Elige la solución para tu negocio</h2>
+    <p class="section-sub">Cada plantilla viene lista para usar. Solo cambiamos el nombre, los colores y el contenido.</p>
+    <div class="grid-plantillas">
+      <a href="demo/sg-barberia.html" class="card-plantilla fade-in" id="card-barberia">
+        <div class="card-preview" style="background:#100A1C"><div class="card-preview-glow" style="background:#7B2FBE"></div><span class="card-preview-icon">✂️</span></div>
+        <div class="card-body">
+          <div class="card-title">Peluquería / Barbería</div>
+          <div class="card-desc">Reserva de citas, catálogo de servicios y panel de gestión para el dueño.</div>
+          <div class="card-tags"><span class="tag tag-back">Con backend</span><span class="tag tag-feat">Citas</span><span class="tag tag-feat">Admin</span></div>
+        </div>
+      </a>
+      <a href="demo/sg-restaurante.html" class="card-plantilla fade-in" id="card-restaurante">
+        <div class="card-preview" style="background:#0A1510"><div class="card-preview-glow" style="background:#1D9E75"></div><span class="card-preview-icon">🍽️</span></div>
+        <div class="card-body">
+          <div class="card-title">Restaurante / Cafetería</div>
+          <div class="card-desc">Menú digital por categorías, galería y reservas directas por WhatsApp.</div>
+          <div class="card-tags"><span class="tag tag-land">Landing</span><span class="tag tag-feat">Menú</span></div>
+        </div>
+      </a>
+      <a href="demo/sg-consultorio.html" class="card-plantilla fade-in" id="card-consultorio">
+        <div class="card-preview" style="background:#0A1220"><div class="card-preview-glow" style="background:#378ADD"></div><span class="card-preview-icon">🦷</span></div>
+        <div class="card-body">
+          <div class="card-title">Consultorio médico</div>
+          <div class="card-desc">Agenda de citas, ficha básica de pacientes y gestión de horarios por doctor.</div>
+          <div class="card-tags"><span class="tag tag-back">Con backend</span><span class="tag tag-feat">Citas</span><span class="tag tag-feat">Pacientes</span></div>
+        </div>
+      </a>
+      <a href="demo/sg-tienda.html" class="card-plantilla fade-in" id="card-tienda">
+        <div class="card-preview" style="background:#1A1000"><div class="card-preview-glow" style="background:#BA7517"></div><span class="card-preview-icon">🛒</span></div>
+        <div class="card-body">
+          <div class="card-title">Tienda / Inventario</div>
+          <div class="card-desc">Catálogo con búsqueda, control de stock y alertas de inventario bajo.</div>
+          <div class="card-tags"><span class="tag tag-back">Con backend</span><span class="tag tag-feat">Inventario</span><span class="tag tag-feat">Admin</span></div>
+        </div>
+      </a>
+      <a href="demo/sg-taller.html" class="card-plantilla fade-in" id="card-taller">
+        <div class="card-preview" style="background:#0A140A"><div class="card-preview-glow" style="background:#639922"></div><span class="card-preview-icon">🔧</span></div>
+        <div class="card-body">
+          <div class="card-title">Taller / Servicio técnico</div>
+          <div class="card-desc">Órdenes de trabajo, estados por etapa y consulta de equipos por cliente.</div>
+          <div class="card-tags"><span class="tag tag-back">Con backend</span><span class="tag tag-feat">Órdenes</span><span class="tag tag-feat">Historial</span></div>
+        </div>
+      </a>
+      <a href="demo/sg-estetica.html" class="card-plantilla fade-in" id="card-estetica">
+        <div class="card-preview" style="background:#180A14"><div class="card-preview-glow" style="background:#D4537E"></div><span class="card-preview-icon">💆</span></div>
+        <div class="card-body">
+          <div class="card-title">Estética / Spa</div>
+          <div class="card-desc">Catálogo de servicios, galería antes/después y formulario de agendamiento.</div>
+          <div class="card-tags"><span class="tag tag-land">Landing</span><span class="tag tag-feat">Galería</span></div>
+        </div>
+      </a>
+    </div>
+  </section>
+</div>
+
+<div class="divider"></div>
+
+<div class="container">
+  <section class="section" id="como-funciona">
+    <span class="section-tag">Proceso</span>
+    <h2 class="section-h">¿Cómo funciona?</h2>
+    <p class="section-sub">Sin tecnicismos. Desde que nos escribes hasta que tu página está publicada.</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">01</div><div><div class="step-title">Elige tu plantilla y nos escribes</div><div class="step-desc">Selecciona la plantilla que se ajusta a tu negocio y llena el formulario. En menos de 24 horas te respondemos con una propuesta.</div></div></div>
+      <div class="step"><div class="step-num">02</div><div><div class="step-title">Nos das la información de tu negocio</div><div class="step-desc">Nombre, logo, fotos, servicios y colores. Si no tienes todo, te ayudamos. No necesitas saber nada de tecnología.</div></div></div>
+      <div class="step"><div class="step-num">03</div><div><div class="step-title">Revisas y apruebas el diseño</div><div class="step-desc">Te mostramos la página con tu información real antes de publicarla. Puedes pedir cambios sin costo adicional.</div></div></div>
+      <div class="step"><div class="step-num">04</div><div><div class="step-title">Publicamos y te entregamos el control</div><div class="step-desc">Tu página queda en línea con tu dominio propio. Si tiene panel admin, te enseñamos a usarlo en una llamada de 30 minutos.</div></div></div>
+    </div>
+  </section>
+</div>
+
+<div class="divider"></div>
+
+<div class="container">
+  <section class="section" id="contacto">
+    <div class="contact-grid">
+      <div class="contact-left">
+        <span class="section-tag">Contacto</span>
+        <h2>¿Listo para digitalizar tu negocio?</h2>
+        <p>Cuéntanos qué necesitas. En menos de 24 horas te respondemos con una propuesta sin compromiso.</p>
+        <div class="info-item"><div class="info-icon">📍</div><div class="info-text"><strong>Colombia</strong><span>Atendemos todo el país de forma remota</span></div></div>
+        <div class="info-item"><div class="info-icon">💬</div><div class="info-text"><strong>WhatsApp disponible</strong><span>Para consultas rápidas y seguimiento</span></div></div>
+        <div class="info-item"><div class="info-icon">⚡</div><div class="info-text"><strong>Respuesta en menos de 24h</strong><span>De lunes a sábado</span></div></div>
+      </div>
+      <div>
+        <div class="form-card">
+          <div class="form-grid-2">
+            <div class="form-row"><label>Nombre</label><input type="text" placeholder="Tu nombre completo"></div>
+            <div class="form-row"><label>WhatsApp</label><input type="tel" placeholder="+57 300 000 0000"></div>
+          </div>
+          <div class="form-row"><label>Nombre del negocio</label><input type="text" placeholder="¿Cómo se llama tu negocio?"></div>
+          <div class="form-row">
+            <label>Plantilla de interés</label>
+            <select id="form-plantilla">
+              <option value="">Selecciona una plantilla...</option>
+              <option>Peluquería / Barbería</option>
+              <option>Restaurante / Cafetería</option>
+              <option>Consultorio médico</option>
+              <option>Tienda / Inventario</option>
+              <option>Taller / Servicio técnico</option>
+              <option>Estética / Spa</option>
+              <option>No estoy seguro / Necesito asesoría</option>
+            </select>
+          </div>
+          <div class="form-row"><label>Cuéntanos más</label><textarea placeholder="¿Qué necesitas? ¿Tienes logo y fotos? ¿Alguna fecha límite?"></textarea></div>
+          <button class="form-submit" onclick="this.textContent='✓ Mensaje enviado'; this.style.background='#1D9E75'">Enviar mensaje</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <a href="#" class="logo">
+      <div class="logo-mark" style="width:26px;height:26px;font-size:13px">S</div>
+      <span class="logo-name" style="font-size:14px">SODET</span>
+    </a>
+    <div class="footer-copy">© 2024 SODET — Todos los derechos reservados</div>
+    <div class="footer-right">Hecho con ♥ en <span>Colombia</span></div>
+  </div>
+</footer>
+
+<script>
+  const bizTags = {
+    barberia:    ['Citas','Barberos','Historial'],
+    restaurante: ['Pedidos','Menú','Mesas'],
+    consultorio: ['Citas','Pacientes','Doctores'],
+    tienda:      ['Inventario','Stock','Alertas'],
+    taller:      ['Órdenes','Equipos','Historial'],
+    estetica:    ['Citas','Servicios','Galería'],
+  };
+  const bizNames = {
+    barberia:'Peluquería / Barbería', restaurante:'Restaurante / Cafetería',
+    consultorio:'Consultorio médico', tienda:'Tienda / Inventario',
+    taller:'Taller / Servicio técnico', estetica:'Estética / Spa',
+  };
+  const bizLinks = {
+    barberia:    { landing:'demo/sl-barberia.html',    gestion:'demo/sg-barberia.html' },
+    restaurante: { landing:'demo/sl-restaurante.html', gestion:'demo/sg-restaurante.html' },
+    consultorio: { landing:'demo/sl-consultorio.html', gestion:'demo/sg-consultorio.html' },
+    tienda:      { landing:'demo/sl-tienda.html',      gestion:'demo/sg-tienda.html' },
+    taller:      { landing:'demo/sl-taller.html',      gestion:'demo/sg-taller.html' },
+    estetica:    { landing:'demo/sl-estetica.html',    gestion:'demo/sg-estetica.html' },
+  };
+
+  let selectedBiz = null;
+  let selectedMode = null;
+
+  function selectBiz(el) {
+    document.querySelectorAll('.biz-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedBiz = el.dataset.biz;
+    document.getElementById('btn-step1').classList.add('ready');
+  }
+
+  function selectMode(el) {
+    document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedMode = el.dataset.mode;
+    document.getElementById('btn-step2').classList.add('ready');
+  }
+
+  function goStep2() {
+    if (!selectedBiz) return;
+    document.getElementById('step-1').classList.remove('active');
+    document.getElementById('step-2').classList.add('active');
+    document.getElementById('dot-2').classList.add('active');
+    const tags = bizTags[selectedBiz] || [];
+    document.getElementById('mode-tags-gestion').innerHTML = tags.map(t => `<span class="mode-tag">${t}</span>`).join('');
+  }
+
+  function goStep1() {
+    document.getElementById('step-2').classList.remove('active');
+    document.getElementById('step-1').classList.add('active');
+    document.getElementById('dot-2').classList.remove('active');
+    selectedMode = null;
+    document.getElementById('btn-step2').classList.remove('ready');
+    document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+  }
+
+  function finishWizard() {
+    if (!selectedBiz || !selectedMode) return;
+    const url = bizLinks[selectedBiz][selectedMode];
+    if (url) window.location.href = url;
+  }
+
+  function skipWizard() {
+    document.getElementById('wizard').classList.add('hidden');
+  }
+</script>
+</body>
+</html>

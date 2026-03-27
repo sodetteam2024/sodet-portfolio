@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Barbería Don Luis — Demo SODET</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:      #0A0A0F;
+      --bg2:     #111118;
+      --bg3:     #17171F;
+      --accent:  #C49A2A;
+      --accent-l:#E8B84B;
+      --accent-d:#8A6A1A;
+      --border:  rgba(196,154,42,0.18);
+      --border2: rgba(196,154,42,0.35);
+      --purple:  #7B2FBE;
+      --text:    #F5F0E8;
+      --text-2:  #A89870;
+      --text-3:  #5A4F3A;
+      --success: #1D9E75;
+      --danger:  #C0392B;
+      --font-h:  'Syne', sans-serif;
+      --font-b:  'DM Sans', sans-serif;
+      --radius:  12px;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font-b); font-size: 15px; line-height: 1.6; overflow-x: hidden; min-height: 100vh; }
+
+    /* ── SODET BADGE ── */
+    .sodet-badge {
+      position: fixed; bottom: 20px; right: 20px; z-index: 500;
+      background: var(--purple); color: #fff;
+      font-family: var(--font-h); font-size: 11px; font-weight: 700;
+      padding: 8px 14px; border-radius: 100px;
+      text-decoration: none; letter-spacing: .06em;
+      box-shadow: 0 4px 20px rgba(123,47,190,.4);
+      transition: transform .2s;
+    }
+    .sodet-badge:hover { transform: translateY(-2px); }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      background: var(--bg2); border-bottom: 0.5px solid var(--border);
+      padding: 0 32px; height: 56px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 16px; }
+    .biz-logo {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--accent); display: flex; align-items: center;
+      justify-content: center; font-family: var(--font-h);
+      font-weight: 700; font-size: 16px; color: var(--bg);
+    }
+    .biz-name { font-family: var(--font-h); font-size: 16px; font-weight: 700; color: var(--text); }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+    /* ── SWITCH CLIENTE / ADMIN ── */
+    .view-switch {
+      display: flex; background: var(--bg3);
+      border: 0.5px solid var(--border); border-radius: 8px; padding: 3px;
+    }
+    .switch-btn {
+      padding: 6px 16px; border-radius: 6px; border: none;
+      font-family: var(--font-b); font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: all .2s; background: transparent; color: var(--text-2);
+    }
+    .switch-btn.active { background: var(--accent); color: var(--bg); }
+    .tour-btn {
+      background: transparent; border: 0.5px solid var(--border2);
+      color: var(--accent); font-family: var(--font-b); font-size: 12px;
+      padding: 6px 14px; border-radius: 8px; cursor: pointer; transition: all .2s;
+    }
+    .tour-btn:hover { background: rgba(196,154,42,.08); }
+    .back-link {
+      font-size: 12px; color: var(--text-3); text-decoration: none;
+      display: flex; align-items: center; gap: 4px; transition: color .2s;
+    }
+    .back-link:hover { color: var(--text-2); }
+
+    /* ── VIEWS ── */
+    #view-cliente { display: block; }
+    #view-admin   { display: none;  }
+
+    /* ── HERO CLIENTE ── */
+    .hero-cliente {
+      padding: 60px 32px 48px;
+      max-width: 900px; margin: 0 auto; text-align: center;
+    }
+    .hero-tag {
+      display: inline-block; font-size: 11px; font-weight: 600;
+      letter-spacing: .08em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 16px;
+    }
+    .hero-cliente h1 {
+      font-family: var(--font-h); font-size: clamp(32px,4vw,52px);
+      font-weight: 700; color: var(--text); line-height: 1.1; margin-bottom: 14px;
+    }
+    .hero-cliente h1 em { font-style: normal; color: var(--accent-l); }
+    .hero-cliente p { font-size: 16px; color: var(--text-2); font-weight: 300; max-width: 460px; margin: 0 auto 32px; }
+    .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn-accent {
+      background: var(--accent); color: var(--bg); border: none;
+      padding: 13px 28px; border-radius: 10px; font-family: var(--font-b);
+      font-size: 14px; font-weight: 500; cursor: pointer; transition: all .2s;
+    }
+    .btn-accent:hover { background: var(--accent-l); transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent; color: var(--text-2); border: 0.5px solid var(--border2);
+      padding: 13px 28px; border-radius: 10px; font-family: var(--font-b);
+      font-size: 14px; cursor: pointer; transition: all .2s;
+    }
+    .btn-outline:hover { color: var(--text); border-color: var(--accent); }
+
+    /* ── SECCIÓN GENÉRICA ── */
+    .section { padding: 48px 32px; max-width: 900px; margin: 0 auto; }
+    .section-h {
+      font-family: var(--font-h); font-size: 22px; font-weight: 700;
+      color: var(--text); margin-bottom: 24px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-h span { font-size: 14px; color: var(--text-3); font-weight: 400; font-family: var(--font-b); }
+    .divider { height: 0.5px; background: var(--border); margin: 0 32px; }
+
+    /* ── BARBEROS ── */
+    .barberos-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+    .barbero-card {
+      background: var(--bg2); border: 0.5px solid var(--border);
+      border-radius: var(--radius); padding: 20px 16px; text-align: center;
+      cursor: pointer; transition: border-color .2s, transform .2s;
+    }
+    .barbero-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .barbero-avatar {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: var(--bg3); border: 2px solid var(--border2);
+      margin: 0 auto 12px; display: flex; align-items: center;
+      justify-content: center; font-size: 22px;
+    }
+    .barbero-name { font-family: var(--font-h); font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .barbero-esp { font-size: 12px; color: var(--text-2); font-weight: 300; margin-bottom: 10px; }
+    .barbero-rating { font-size: 12px; color: var(--accent); }
+
+    /* ── SERVICIOS ── */
+    .servicios-list { display: flex; flex-direction: column; gap: 10px; }
+    .servicio-row {
+      background: var(--bg2); border: 0.5px solid var(--border);
+      border-radius: var(--radius); padding: 16px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; transition: border-color .2s;
+    }
+    .servicio-row:hover { border-color: var(--accent); }
+    .servicio-row.selected { border-color: var(--accent); background: rgba(196,154,42,.06); }
+    .servicio-info { display: flex; align-items: center; gap: 14px; }
+    .servicio-icon { font-size: 20px; }
+    .servicio-name { font-size: 14px; font-weight: 500; color: var(--text); }
+    .servicio-dur  { font-size: 12px; color: var(--text-3); }
+    .servicio-price { font-family: var(--font-h); font-size: 16px; font-weight: 700; color: var(--accent); }
+
+    /* ── BOOKING FLOW ── */
+    #booking-panel {
+      background: var(--bg2); border: 0.5px solid var(--border2);
+      border-radius: 16px; padding: 28px 32px; margin: 0 32px 48px;
+      max-width: 836px; margin-left: auto; margin-right: auto;
+      display: none;
+    }
+    #booking-panel.visible { display: block; animation: fadeUp .3s ease; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+    .booking-steps { display: flex; gap: 6px; margin-bottom: 28px; }
+    .bstep {
+      flex: 1; height: 3px; border-radius: 3px;
+      background: var(--border2); transition: background .3s;
+    }
+    .bstep.done { background: var(--accent); }
+    .booking-h { font-family: var(--font-h); font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 18px; }
+    .slots-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 20px; }
+    .slot {
+      background: var(--bg3); border: 0.5px solid var(--border);
+      border-radius: 8px; padding: 10px; text-align: center;
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      transition: all .2s; color: var(--text-2);
+    }
+    .slot:hover { border-color: var(--accent); color: var(--text); }
+    .slot.selected { background: rgba(196,154,42,.12); border-color: var(--accent); color: var(--accent); }
+    .slot.taken { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
+    .booking-form-row { margin-bottom: 14px; }
+    .booking-form-row label { display: block; font-size: 11px; color: var(--text-3); font-weight: 500; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 6px; }
+    .booking-form-row input {
+      width: 100%; background: var(--bg3); border: 0.5px solid var(--border);
+      border-radius: 8px; padding: 10px 14px; font-family: var(--font-b);
+      font-size: 14px; color: var(--text); outline: none; transition: border-color .2s;
+    }
+    .booking-form-row input:focus { border-color: var(--accent); }
+    .booking-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+    .btn-sm-ghost { background: transparent; color: var(--text-3); border: 0.5px solid var(--border); padding: 9px 18px; border-radius: 8px; font-family: var(--font-b); font-size: 13px; cursor: pointer; transition: all .2s; }
+    .btn-sm-ghost:hover { color: var(--text-2); border-color: var(--border2); }
+    .btn-sm-accent { background: var(--accent); color: var(--bg); border: none; padding: 9px 20px; border-radius: 8px; font-family: var(--font-b); font-size: 13px; font-weight: 500; cursor: pointer; transition: all .2s; }
+    .btn-sm-accent:hover { background: var(--accent-l); }
+    .confirm-box { text-align: center; padding: 20px 0; }
+    .confirm-icon { font-size: 48px; margin-bottom: 16px; }
+    .confirm-title { font-family: var(--font-h); font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+    .confirm-detail { font-size: 14px; color: var(--text-2); font-weight: 300; line-height: 1.7; }
+    .confirm-code { display: inline-block; background: rgba(196,154,42,.1); border: 0.5px solid var(--border2); color: var(--accent); font-family: var(--font-h); font-size: 18px; font-weight: 700; padding: 10px 24px; border-radius: 10px; margin: 16px 0; letter-spacing: .1em; }
+
+    /* ── MIS CITAS ── */
+    .citas-list { display: flex; flex-direction: column; gap: 10px; }
+    .cita-card {
+      background: var(--bg2); border: 0.5px solid var(--border);
+      border-radius: var(--radius); padding: 16px 20px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .cita-fecha { background: var(--bg3); border: 0.5px solid var(--border); border-radius: 8px; padding: 8px 12px; text-align: center; min-width: 52px; }
+    .cita-dia  { font-family: var(--font-h); font-size: 20px; font-weight: 700; color: var(--accent); line-height: 1; }
+    .cita-mes  { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: .05em; }
+    .cita-info { flex: 1; }
+    .cita-nombre { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+    .cita-meta   { font-size: 12px; color: var(--text-2); }
+    .badge { font-size: 10px; font-weight: 600; padding: 3px 10px; border-radius: 100px; letter-spacing: .03em; }
+    .badge-ok      { background: rgba(29,158,117,.12); color: #4ECBA0; border: 0.5px solid rgba(29,158,117,.25); }
+    .badge-pending { background: rgba(196,154,42,.12); color: var(--accent); border: 0.5px solid var(--border2); }
+    .badge-cancel  { background: rgba(192,57,43,.12); color: #E07060; border: 0.5px solid rgba(192,57,43,.25); }
+
+    /* ══════════════════════════════
+       ADMIN VIEW
+    ══════════════════════════════ */
+    .admin-layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 56px); }
+    .admin-sidebar {
+      background: var(--bg2); border-right: 0.5px solid var(--border);
+      padding: 24px 16px;
+    }
+    .sidebar-section { margin-bottom: 28px; }
+    .sidebar-label { font-size: 10px; font-weight: 600; color: var(--text-3); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 10px; padding: 0 8px; }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 10px; border-radius: 8px; cursor: pointer;
+      font-size: 13px; color: var(--text-2); transition: all .2s;
+      border: none; background: transparent; width: 100%; text-align: left;
+    }
+    .sidebar-item:hover { background: var(--bg3); color: var(--text); }
+    .sidebar-item.active { background: rgba(196,154,42,.1); color: var(--accent); }
+    .sidebar-icon { font-size: 15px; width: 20px; text-align: center; }
+    .admin-main { padding: 32px; overflow-y: auto; }
+    .admin-page { display: none; }
+    .admin-page.active { display: block; animation: fadeUp .3s ease; }
+
+    /* stats */
+    .stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 32px; }
+    .stat-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+    .stat-label2 { font-size: 12px; color: var(--text-3); margin-bottom: 6px; }
+    .stat-val { font-family: var(--font-h); font-size: 28px; font-weight: 700; color: var(--text); }
+    .stat-sub { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+    .stat-accent { color: var(--accent); }
+
+    /* tabla admin */
+    .admin-table-wrap { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .admin-table { width: 100%; border-collapse: collapse; }
+    .admin-table th { background: var(--bg3); padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 600; color: var(--text-3); letter-spacing: .06em; text-transform: uppercase; border-bottom: 0.5px solid var(--border); }
+    .admin-table td { padding: 14px 16px; font-size: 13px; color: var(--text-2); border-bottom: 0.5px solid rgba(196,154,42,.06); }
+    .admin-table tr:last-child td { border-bottom: none; }
+    .admin-table tr:hover td { background: rgba(196,154,42,.03); }
+    .td-name { color: var(--text); font-weight: 500; }
+    .action-btn { background: transparent; border: 0.5px solid var(--border); border-radius: 6px; padding: 4px 10px; font-size: 11px; color: var(--text-2); cursor: pointer; transition: all .2s; margin-right: 4px; }
+    .action-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .action-btn.danger:hover { border-color: var(--danger); color: #E07060; }
+
+    /* admin header */
+    .admin-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .admin-title { font-family: var(--font-h); font-size: 22px; font-weight: 700; color: var(--text); }
+    .admin-sub { font-size: 13px; color: var(--text-3); margin-top: 2px; }
+
+    /* servicios admin */
+    .servicios-admin-list { display: flex; flex-direction: column; gap: 10px; }
+    .servicio-admin-row {
+      background: var(--bg2); border: 0.5px solid var(--border);
+      border-radius: var(--radius); padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .sa-left { display: flex; align-items: center; gap: 12px; }
+    .sa-name { font-size: 14px; font-weight: 500; color: var(--text); }
+    .sa-dur  { font-size: 12px; color: var(--text-3); }
+    .sa-price { font-family: var(--font-h); font-size: 16px; font-weight: 700; color: var(--accent); margin-right: 16px; }
+
+    /* equipo */
+    .equipo-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+    .equipo-card {
+      background: var(--bg2); border: 0.5px solid var(--border);
+      border-radius: var(--radius); padding: 20px 16px; text-align: center;
+    }
+    .equipo-status { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; margin-top: 8px; }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+    .dot-green { background: #1D9E75; }
+    .dot-gray  { background: var(--text-3); }
+
+    /* ── TOUR ── */
+    #tour-overlay { display: none; position: fixed; inset: 0; z-index: 300; pointer-events: none; }
+    #tour-overlay.active { display: block; }
+    .tour-backdrop {
+      position: absolute; inset: 0;
+      background: rgba(5,5,8,.75);
+      pointer-events: all;
+    }
+    .tour-tooltip {
+      position: absolute; z-index: 310;
+      background: var(--bg2); border: 0.5px solid var(--border2);
+      border-radius: 14px; padding: 20px 22px;
+      max-width: 300px; pointer-events: all;
+      box-shadow: 0 8px 40px rgba(0,0,0,.5);
+      animation: tooltipIn .3s cubic-bezier(.16,1,.3,1);
+    }
+    @keyframes tooltipIn { from{opacity:0;transform:scale(.94)} to{opacity:1;transform:none} }
+    .tour-step-label { font-size: 10px; font-weight: 600; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+    .tour-title { font-family: var(--font-h); font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .tour-desc  { font-size: 13px; color: var(--text-2); font-weight: 300; line-height: 1.55; margin-bottom: 16px; }
+    .tour-actions { display: flex; align-items: center; justify-content: space-between; }
+    .tour-dots { display: flex; gap: 5px; }
+    .tour-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border2); transition: background .2s; }
+    .tour-dot.active { background: var(--accent); }
+    .tour-nav { display: flex; gap: 8px; }
+    .tour-skip { background: transparent; border: none; font-size: 12px; color: var(--text-3); cursor: pointer; transition: color .2s; }
+    .tour-skip:hover { color: var(--text-2); }
+    .tour-next { background: var(--accent); color: var(--bg); border: none; padding: 7px 16px; border-radius: 7px; font-family: var(--font-b); font-size: 12px; font-weight: 500; cursor: pointer; transition: all .2s; }
+    .tour-next:hover { background: var(--accent-l); }
+    .tour-highlight {
+      position: absolute; border-radius: 10px;
+      box-shadow: 0 0 0 4px var(--accent), 0 0 0 9999px rgba(5,5,8,.75);
+      pointer-events: none; transition: all .35s cubic-bezier(.16,1,.3,1);
+      z-index: 305;
+    }
+  </style>
+</head>
+<body>
+
+<a href="../index.html" class="sodet-badge">← SODET</a>
+
+<!-- TOP BAR -->
+<div class="topbar" id="topbar">
+  <div class="topbar-left">
+    <a href="../index.html" class="back-link">← Volver</a>
+    <div style="width:1px;height:20px;background:var(--border)"></div>
+    <div class="biz-logo">B</div>
+    <span class="biz-name">Barbería Don Luis</span>
+  </div>
+  <div class="topbar-right">
+    <button class="tour-btn" onclick="startTour()" id="tour-trigger">✦ Ver tour</button>
+    <div class="view-switch" id="view-switch">
+      <button class="switch-btn active" onclick="setView('cliente')" id="btn-cliente">👤 Cliente</button>
+      <button class="switch-btn" onclick="setView('admin')" id="btn-admin">⚙️ Admin</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     VISTA CLIENTE
+══════════════════════════════════════ -->
+<div id="view-cliente">
+
+  <!-- Hero -->
+  <div class="hero-cliente" id="hero-section">
+    <div class="hero-tag">Bucaramanga · Est. 2018</div>
+    <h1>Estilo que habla<br>por <em>ti mismo</em></h1>
+    <p>Reserva tu cita en línea, elige tu barbero favorito y llega directo a la silla.</p>
+    <div class="hero-actions">
+      <button class="btn-accent" onclick="openBooking()">Reservar cita</button>
+      <button class="btn-outline" onclick="scrollTo('mis-citas')">Mis citas</button>
+    </div>
+  </div>
+
+  <!-- Booking panel -->
+  <div id="booking-panel">
+    <div class="booking-steps">
+      <div class="bstep done" id="bs1"></div>
+      <div class="bstep" id="bs2"></div>
+      <div class="bstep" id="bs3"></div>
+      <div class="bstep" id="bs4"></div>
+    </div>
+    <div id="booking-content"></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Barberos -->
+  <div class="section" id="barberos-section">
+    <div class="section-h">Nuestro equipo <span>· 3 barberos</span></div>
+    <div class="barberos-grid">
+      <div class="barbero-card" onclick="openBookingWith('Luis')">
+        <div class="barbero-avatar">👨</div>
+        <div class="barbero-name">Luis Herrera</div>
+        <div class="barbero-esp">Corte clásico · Barba</div>
+        <div class="barbero-rating">★★★★★ 4.9</div>
+      </div>
+      <div class="barbero-card" onclick="openBookingWith('Carlos')">
+        <div class="barbero-avatar">👨‍🦱</div>
+        <div class="barbero-name">Carlos Ruiz</div>
+        <div class="barbero-esp">Diseño · Degradados</div>
+        <div class="barbero-rating">★★★★★ 4.8</div>
+      </div>
+      <div class="barbero-card" onclick="openBookingWith('Miguel')">
+        <div class="barbero-avatar">🧔</div>
+        <div class="barbero-name">Miguel Torres</div>
+        <div class="barbero-esp">Afro · Trenzas</div>
+        <div class="barbero-rating">★★★★☆ 4.7</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Servicios -->
+  <div class="section" id="servicios-section">
+    <div class="section-h">Servicios</div>
+    <div class="servicios-list">
+      <div class="servicio-row" onclick="selectServicio(this,'Corte clásico','18.000')">
+        <div class="servicio-info"><span class="servicio-icon">✂️</span><div><div class="servicio-name">Corte clásico</div><div class="servicio-dur">30 min</div></div></div>
+        <div class="servicio-price">$18.000</div>
+      </div>
+      <div class="servicio-row" onclick="selectServicio(this,'Corte + barba','28.000')">
+        <div class="servicio-info"><span class="servicio-icon">🪒</span><div><div class="servicio-name">Corte + barba</div><div class="servicio-dur">50 min</div></div></div>
+        <div class="servicio-price">$28.000</div>
+      </div>
+      <div class="servicio-row" onclick="selectServicio(this,'Diseño y degradado','25.000')">
+        <div class="servicio-info"><span class="servicio-icon">⚡</span><div><div class="servicio-name">Diseño y degradado</div><div class="servicio-dur">45 min</div></div></div>
+        <div class="servicio-price">$25.000</div>
+      </div>
+      <div class="servicio-row" onclick="selectServicio(this,'Arreglo de barba','12.000')">
+        <div class="servicio-info"><span class="servicio-icon">🧔</span><div><div class="servicio-name">Arreglo de barba</div><div class="servicio-dur">20 min</div></div></div>
+        <div class="servicio-price">$12.000</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Mis citas -->
+  <div class="section" id="mis-citas">
+    <div class="section-h">Mis citas</div>
+    <div class="citas-list">
+      <div class="cita-card">
+        <div class="cita-fecha"><div class="cita-dia">28</div><div class="cita-mes">Mar</div></div>
+        <div class="cita-info"><div class="cita-nombre">Corte + barba · Luis Herrera</div><div class="cita-meta">3:00 PM · Confirmada</div></div>
+        <span class="badge badge-ok">Confirmada</span>
+      </div>
+      <div class="cita-card">
+        <div class="cita-fecha"><div class="cita-dia">15</div><div class="cita-mes">Abr</div></div>
+        <div class="cita-info"><div class="cita-nombre">Diseño y degradado · Carlos Ruiz</div><div class="cita-meta">11:00 AM · Pendiente</div></div>
+        <span class="badge badge-pending">Pendiente</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════
+     VISTA ADMIN
+══════════════════════════════════════ -->
+<div id="view-admin">
+  <div class="admin-layout">
+
+    <!-- Sidebar -->
+    <div class="admin-sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Principal</div>
+        <button class="sidebar-item active" onclick="adminNav('dashboard',this)"><span class="sidebar-icon">📊</span>Dashboard</button>
+        <button class="sidebar-item" onclick="adminNav('citas',this)"><span class="sidebar-icon">📅</span>Citas</button>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Configuración</div>
+        <button class="sidebar-item" onclick="adminNav('servicios',this)"><span class="sidebar-icon">✂️</span>Servicios</button>
+        <button class="sidebar-item" onclick="adminNav('equipo',this)"><span class="sidebar-icon">👥</span>Equipo</button>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <div class="admin-main" id="admin-main">
+
+      <!-- Dashboard -->
+      <div class="admin-page active" id="page-dashboard">
+        <div class="admin-header">
+          <div><div class="admin-title">Dashboard</div><div class="admin-sub">Jueves 27 de marzo, 2025</div></div>
+          <button class="btn-accent" style="font-size:13px;padding:9px 18px" onclick="adminNav('citas', document.querySelector('.sidebar-item:nth-child(2)'))">+ Nueva cita</button>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-label2">Citas hoy</div><div class="stat-val stat-accent">8</div><div class="stat-sub">2 pendientes</div></div>
+          <div class="stat-card"><div class="stat-label2">Esta semana</div><div class="stat-val">34</div><div class="stat-sub">↑ 12% vs semana ant.</div></div>
+          <div class="stat-card"><div class="stat-label2">Ingresos hoy</div><div class="stat-val stat-accent">$196k</div><div class="stat-sub">COP estimado</div></div>
+          <div class="stat-card"><div class="stat-label2">Clientes nuevos</div><div class="stat-val">5</div><div class="stat-sub">Este mes</div></div>
+        </div>
+        <div class="admin-header" style="margin-bottom:16px"><div class="admin-title" style="font-size:17px">Citas de hoy</div></div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Hora</th><th>Cliente</th><th>Servicio</th><th>Barbero</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody>
+              <tr><td>9:00 AM</td><td class="td-name">Andrés Morales</td><td>Corte clásico</td><td>Luis H.</td><td><span class="badge badge-ok">Confirmada</span></td><td><button class="action-btn">Ver</button></td></tr>
+              <tr><td>10:00 AM</td><td class="td-name">Felipe Castro</td><td>Corte + barba</td><td>Carlos R.</td><td><span class="badge badge-ok">Confirmada</span></td><td><button class="action-btn">Ver</button></td></tr>
+              <tr><td>11:30 AM</td><td class="td-name">Juan Pérez</td><td>Diseño y degradado</td><td>Miguel T.</td><td><span class="badge badge-pending">Pendiente</span></td><td><button class="action-btn">Confirmar</button><button class="action-btn danger">Cancelar</button></td></tr>
+              <tr><td>12:00 PM</td><td class="td-name">Daniel Ríos</td><td>Arreglo de barba</td><td>Luis H.</td><td><span class="badge badge-pending">Pendiente</span></td><td><button class="action-btn">Confirmar</button><button class="action-btn danger">Cancelar</button></td></tr>
+              <tr><td>2:00 PM</td><td class="td-name">Sebastián Gil</td><td>Corte + barba</td><td>Carlos R.</td><td><span class="badge badge-ok">Confirmada</span></td><td><button class="action-btn">Ver</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Citas -->
+      <div class="admin-page" id="page-citas">
+        <div class="admin-header">
+          <div><div class="admin-title">Todas las citas</div><div class="admin-sub">Gestiona y confirma citas</div></div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Servicio</th><th>Barbero</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody>
+              <tr><td>27 Mar</td><td>9:00 AM</td><td class="td-name">Andrés Morales</td><td>Corte clásico</td><td>Luis H.</td><td><span class="badge badge-ok">Confirmada</span></td><td><button class="action-btn danger">Cancelar</button></td></tr>
+              <tr><td>27 Mar</td><td>11:30 AM</td><td class="td-name">Juan Pérez</td><td>Diseño y degradado</td><td>Miguel T.</td><td><span class="badge badge-pending">Pendiente</span></td><td><button class="action-btn" onclick="confirmCita(this)">Confirmar</button><button class="action-btn danger">Cancelar</button></td></tr>
+              <tr><td>28 Mar</td><td>3:00 PM</td><td class="td-name">Carlos Vega</td><td>Corte + barba</td><td>Luis H.</td><td><span class="badge badge-ok">Confirmada</span></td><td><button class="action-btn danger">Cancelar</button></td></tr>
+              <tr><td>29 Mar</td><td>10:00 AM</td><td class="td-name">Mateo Suárez</td><td>Arreglo de barba</td><td>Carlos R.</td><td><span class="badge badge-pending">Pendiente</span></td><td><button class="action-btn" onclick="confirmCita(this)">Confirmar</button><button class="action-btn danger">Cancelar</button></td></tr>
+              <tr><td>15 Abr</td><td>11:00 AM</td><td class="td-name">Tu reserva (demo)</td><td>Diseño y degradado</td><td>Carlos R.</td><td><span class="badge badge-pending">Pendiente</span></td><td><button class="action-btn" onclick="confirmCita(this)">Confirmar</button><button class="action-btn danger">Cancelar</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Servicios -->
+      <div class="admin-page" id="page-servicios">
+        <div class="admin-header">
+          <div><div class="admin-title">Servicios</div><div class="admin-sub">Administra precios y duración</div></div>
+          <button class="btn-accent" style="font-size:13px;padding:9px 18px">+ Agregar servicio</button>
+        </div>
+        <div class="servicios-admin-list">
+          <div class="servicio-admin-row"><div class="sa-left"><span class="servicio-icon">✂️</span><div><div class="sa-name">Corte clásico</div><div class="sa-dur">30 min</div></div></div><div style="display:flex;align-items:center"><div class="sa-price">$18.000</div><button class="action-btn">Editar</button><button class="action-btn danger">Eliminar</button></div></div>
+          <div class="servicio-admin-row"><div class="sa-left"><span class="servicio-icon">🪒</span><div><div class="sa-name">Corte + barba</div><div class="sa-dur">50 min</div></div></div><div style="display:flex;align-items:center"><div class="sa-price">$28.000</div><button class="action-btn">Editar</button><button class="action-btn danger">Eliminar</button></div></div>
+          <div class="servicio-admin-row"><div class="sa-left"><span class="servicio-icon">⚡</span><div><div class="sa-name">Diseño y degradado</div><div class="sa-dur">45 min</div></div></div><div style="display:flex;align-items:center"><div class="sa-price">$25.000</div><button class="action-btn">Editar</button><button class="action-btn danger">Eliminar</button></div></div>
+          <div class="servicio-admin-row"><div class="sa-left"><span class="servicio-icon">🧔</span><div><div class="sa-name">Arreglo de barba</div><div class="sa-dur">20 min</div></div></div><div style="display:flex;align-items:center"><div class="sa-price">$12.000</div><button class="action-btn">Editar</button><button class="action-btn danger">Eliminar</button></div></div>
+        </div>
+      </div>
+
+      <!-- Equipo -->
+      <div class="admin-page" id="page-equipo">
+        <div class="admin-header">
+          <div><div class="admin-title">Equipo</div><div class="admin-sub">Barberos activos</div></div>
+          <button class="btn-accent" style="font-size:13px;padding:9px 18px">+ Agregar barbero</button>
+        </div>
+        <div class="equipo-grid">
+          <div class="equipo-card">
+            <div class="barbero-avatar" style="margin:0 auto 10px">👨</div>
+            <div class="barbero-name">Luis Herrera</div>
+            <div class="barbero-esp">Corte clásico · Barba</div>
+            <div class="equipo-status"><div class="status-dot dot-green"></div><span style="font-size:11px;color:#4ECBA0">Disponible</span></div>
+            <div style="margin-top:12px;display:flex;gap:6px;justify-content:center"><button class="action-btn">Ver agenda</button><button class="action-btn danger">Desactivar</button></div>
+          </div>
+          <div class="equipo-card">
+            <div class="barbero-avatar" style="margin:0 auto 10px">👨‍🦱</div>
+            <div class="barbero-name">Carlos Ruiz</div>
+            <div class="barbero-esp">Diseño · Degradados</div>
+            <div class="equipo-status"><div class="status-dot dot-green"></div><span style="font-size:11px;color:#4ECBA0">Disponible</span></div>
+            <div style="margin-top:12px;display:flex;gap:6px;justify-content:center"><button class="action-btn">Ver agenda</button><button class="action-btn danger">Desactivar</button></div>
+          </div>
+          <div class="equipo-card">
+            <div class="barbero-avatar" style="margin:0 auto 10px">🧔</div>
+            <div class="barbero-name">Miguel Torres</div>
+            <div class="barbero-esp">Afro · Trenzas</div>
+            <div class="equipo-status"><div class="status-dot dot-gray"></div><span style="font-size:11px;color:var(--text-3)">Día libre</span></div>
+            <div style="margin-top:12px;display:flex;gap:6px;justify-content:center"><button class="action-btn">Ver agenda</button><button class="action-btn danger">Desactivar</button></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── TOUR OVERLAY ── -->
+<div id="tour-overlay">
+  <div class="tour-backdrop" onclick="endTour()"></div>
+  <div class="tour-highlight" id="tour-highlight"></div>
+  <div class="tour-tooltip" id="tour-tooltip">
+    <div class="tour-step-label" id="tour-step-label"></div>
+    <div class="tour-title" id="tour-title"></div>
+    <div class="tour-desc"  id="tour-desc"></div>
+    <div class="tour-actions">
+      <div class="tour-dots" id="tour-dots"></div>
+      <div class="tour-nav">
+        <button class="tour-skip" onclick="endTour()">Saltar</button>
+        <button class="tour-next" id="tour-next-btn" onclick="nextTourStep()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ── DATA ── */
+  let bookingState = { step: 1, servicio: null, precio: null, barbero: null, fecha: null, hora: null };
+
+  const slots = {
+    Luis:   ['9:00','10:00','11:00','2:00','3:00','4:00'],
+    Carlos: ['9:30','11:00','12:00','2:30','4:00','5:00'],
+    Miguel: ['10:00','11:30','1:00','3:00','4:30'],
+  };
+  const takenSlots = { Luis: ['9:00','10:00'], Carlos: ['9:30'], Miguel: [] };
+
+  /* ── VIEWS ── */
+  function setView(v) {
+    document.getElementById('view-cliente').style.display = v === 'cliente' ? 'block' : 'none';
+    document.getElementById('view-admin').style.display   = v === 'admin'   ? 'block' : 'none';
+    document.getElementById('btn-cliente').classList.toggle('active', v === 'cliente');
+    document.getElementById('btn-admin').classList.toggle('active', v === 'admin');
+  }
+
+  /* ── ADMIN NAV ── */
+  function adminNav(page, el) {
+    document.querySelectorAll('.admin-page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    if (el) el.classList.add('active');
+  }
+
+  function confirmCita(btn) {
+    const td = btn.closest('tr').querySelector('td:nth-child(6)') || btn.closest('tr').querySelectorAll('td')[5];
+    if (td) td.innerHTML = '<span class="badge badge-ok">Confirmada</span>';
+    btn.closest('td').innerHTML = '<button class="action-btn danger">Cancelar</button>';
+  }
+
+  /* ── BOOKING ── */
+  function openBooking() {
+    bookingState = { step: 1, servicio: null, precio: null, barbero: null, fecha: null, hora: null };
+    renderBookingStep(1);
+    const panel = document.getElementById('booking-panel');
+    panel.classList.add('visible');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function openBookingWith(barbero) {
+    bookingState = { step: 2, servicio: null, precio: null, barbero, fecha: null, hora: null };
+    renderBookingStep(2);
+    const panel = document.getElementById('booking-panel');
+    panel.classList.add('visible');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function selectServicio(el, nombre, precio) {
+    document.querySelectorAll('.servicio-row').forEach(r => r.classList.remove('selected'));
+    el.classList.add('selected');
+    bookingState.servicio = nombre;
+    bookingState.precio = precio;
+    openBooking();
+  }
+
+  function renderBookingStep(step) {
+    bookingState.step = step;
+    const steps = ['bs1','bs2','bs3','bs4'];
+    steps.forEach((id, i) => {
+      document.getElementById(id).classList.toggle('done', i < step);
+    });
+    const c = document.getElementById('booking-content');
+    if (step === 1) {
+      c.innerHTML = `
+        <div class="booking-h">¿Qué servicio quieres?</div>
+        <div class="servicios-list">
+          ${[['✂️','Corte clásico','30 min','18.000'],['🪒','Corte + barba','50 min','28.000'],['⚡','Diseño y degradado','45 min','25.000'],['🧔','Arreglo de barba','20 min','12.000']]
+            .map(([ic,nm,dur,pr]) => `
+            <div class="servicio-row ${bookingState.servicio===nm?'selected':''}" onclick="chooseServicio('${nm}','${pr}')">
+              <div class="servicio-info"><span class="servicio-icon">${ic}</span><div><div class="servicio-name">${nm}</div><div class="servicio-dur">${dur}</div></div></div>
+              <div class="servicio-price">$${pr}</div>
+            </div>`).join('')}
+        </div>
+        <div class="booking-actions"><button class="btn-sm-ghost" onclick="closeBooking()">Cancelar</button></div>`;
+    } else if (step === 2) {
+      c.innerHTML = `
+        <div class="booking-h">¿Con quién quieres tu cita?${bookingState.servicio ? ` <span style="font-size:13px;color:var(--text-3);font-weight:400">· ${bookingState.servicio}</span>`:''}</div>
+        <div class="barberos-grid">
+          ${[['👨','Luis','Luis Herrera','Corte clásico · Barba','★★★★★'],['👨‍🦱','Carlos','Carlos Ruiz','Diseño · Degradados','★★★★★'],['🧔','Miguel','Miguel Torres','Afro · Trenzas','★★★★☆']]
+            .map(([av,id,nm,esp,rt]) => `
+            <div class="barbero-card ${bookingState.barbero===id?'selected':''}" style="${bookingState.barbero===id?'border-color:var(--accent);background:rgba(196,154,42,.06)':''}" onclick="chooseBarbero('${id}')">
+              <div class="barbero-avatar">${av}</div>
+              <div class="barbero-name">${nm}</div>
+              <div class="barbero-esp">${esp}</div>
+              <div class="barbero-rating">${rt}</div>
+            </div>`).join('')}
+        </div>
+        <div class="booking-actions"><button class="btn-sm-ghost" onclick="renderBookingStep(1)">← Volver</button></div>`;
+    } else if (step === 3) {
+      const barbSlots = slots[bookingState.barbero] || [];
+      const taken = takenSlots[bookingState.barbero] || [];
+      c.innerHTML = `
+        <div class="booking-h">Elige fecha y hora <span style="font-size:13px;color:var(--text-3);font-weight:400">· ${bookingState.barbero === 'Luis' ? 'Luis Herrera' : bookingState.barbero === 'Carlos' ? 'Carlos Ruiz' : 'Miguel Torres'}</span></div>
+        <div class="booking-form-row"><label>Fecha</label><input type="date" id="booking-date" min="${new Date().toISOString().split('T')[0]}" value="${new Date(Date.now()+86400000).toISOString().split('T')[0]}" onchange="bookingState.fecha=this.value"></div>
+        <div style="margin-bottom:8px;font-size:12px;color:var(--text-3)">Horarios disponibles</div>
+        <div class="slots-grid">
+          ${barbSlots.map(s => '<div class="slot ' + (taken.includes(s)?'taken':'') + ' ' + (bookingState.hora===s?'selected':'') + '" onclick="' + (taken.includes(s)?'':'chooseHora(\''+s+'\')') + '">' + s + '</div>').join('')}
+        </div>
+        <div class="booking-actions"><button class="btn-sm-ghost" onclick="renderBookingStep(2)">← Volver</button><button class="btn-sm-accent" onclick="renderBookingStep(4)" ${!bookingState.hora?'disabled style="opacity:.4"':''}>Continuar →</button></div>`;
+    } else if (step === 4) {
+      c.innerHTML = `
+        <div class="booking-h">Confirma tu cita</div>
+        <div style="background:var(--bg3);border:0.5px solid var(--border);border-radius:10px;padding:16px 20px;margin-bottom:20px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:13px;color:var(--text-3)">Servicio</span><span style="font-size:13px;color:var(--text)">${bookingState.servicio||'—'}</span></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:13px;color:var(--text-3)">Barbero</span><span style="font-size:13px;color:var(--text)">${bookingState.barbero === 'Luis' ? 'Luis Herrera' : bookingState.barbero === 'Carlos' ? 'Carlos Ruiz' : 'Miguel Torres'}</span></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:13px;color:var(--text-3)">Hora</span><span style="font-size:13px;color:var(--text)">${bookingState.hora||'—'}</span></div>
+          <div style="display:flex;justify-content:space-between;border-top:0.5px solid var(--border);padding-top:8px;margin-top:4px"><span style="font-size:13px;color:var(--text-3)">Total</span><span style="font-family:var(--font-h);font-size:16px;color:var(--accent)">$${bookingState.precio||'—'}</span></div>
+        </div>
+        <div class="booking-form-row"><label>Tu nombre</label><input type="text" placeholder="Nombre completo" oninput="bookingState.nombre=this.value"></div>
+        <div class="booking-form-row"><label>WhatsApp</label><input type="tel" placeholder="+57 300 000 0000"></div>
+        <div class="booking-actions"><button class="btn-sm-ghost" onclick="renderBookingStep(3)">← Volver</button><button class="btn-sm-accent" onclick="renderBookingConfirm()">Confirmar cita ✓</button></div>`;
+    }
+  }
+
+  function renderBookingConfirm() {
+    ['bs1','bs2','bs3','bs4'].forEach(id => document.getElementById(id).classList.add('done'));
+    const code = 'BDL-' + Math.floor(1000 + Math.random()*9000);
+    document.getElementById('booking-content').innerHTML = `
+      <div class="confirm-box">
+        <div class="confirm-icon">✅</div>
+        <div class="confirm-title">¡Cita reservada!</div>
+        <div class="confirm-detail">Tu cita ha sido registrada.<br>Te contactaremos por WhatsApp para confirmar.</div>
+        <div class="confirm-code">${code}</div>
+        <div class="confirm-detail" style="margin-bottom:20px;font-size:12px">Guarda este código para consultar o cancelar tu cita.</div>
+        <button class="btn-accent" onclick="closeBooking()">Perfecto, gracias</button>
+      </div>`;
+  }
+
+  function chooseServicio(nombre, precio) {
+    bookingState.servicio = nombre;
+    bookingState.precio = precio;
+    renderBookingStep(2);
+  }
+  function chooseBarbero(id) {
+    bookingState.barbero = id;
+    renderBookingStep(3);
+  }
+  function chooseHora(h) {
+    bookingState.hora = h;
+    renderBookingStep(3);
+  }
+  function closeBooking() {
+    document.getElementById('booking-panel').classList.remove('visible');
+  }
+
+  /* ── TOUR ── */
+  const tourSteps = [
+    { label:'Paso 1 de 5', title:'Reserva de citas', desc:'Acá tus clientes pueden elegir servicio, barbero y horario — sin llamadas ni mensajes de WhatsApp.', target:'booking-panel-trigger', pos:'bottom' },
+    { label:'Paso 2 de 5', title:'Tu equipo de barberos', desc:'Cada barbero tiene su perfil con especialidad y calificación. El cliente elige con quién quiere su cita.', target:'barberos-section', pos:'top' },
+    { label:'Paso 3 de 5', title:'Catálogo de servicios', desc:'Los precios y tiempos los controlas tú desde el panel admin. Cambias un precio y se actualiza en toda la app.', target:'servicios-section', pos:'top' },
+    { label:'Paso 4 de 5', title:'Mis citas (vista cliente)', desc:'El cliente puede ver todas sus citas pasadas y próximas con su estado en tiempo real.', target:'mis-citas', pos:'top' },
+    { label:'Paso 5 de 5', title:'Panel de administración', desc:'Cambia a la vista Admin con el switch de arriba y verás el dashboard con citas, ingresos y gestión completa.', target:'view-switch', pos:'bottom' },
+  ];
+  let tourStep = 0;
+
+  function startTour() {
+    setView('cliente');
+    tourStep = 0;
+    document.getElementById('tour-overlay').classList.add('active');
+    renderTourStep();
+  }
+
+  function renderTourStep() {
+    const s = tourSteps[tourStep];
+    document.getElementById('tour-step-label').textContent = s.label;
+    document.getElementById('tour-title').textContent = s.title;
+    document.getElementById('tour-desc').textContent = s.desc;
+    document.getElementById('tour-next-btn').textContent = tourStep < tourSteps.length - 1 ? 'Siguiente →' : 'Finalizar ✓';
+
+    const dots = document.getElementById('tour-dots');
+    dots.innerHTML = tourSteps.map((_,i) => `<div class="tour-dot ${i===tourStep?'active':''}"></div>`).join('');
+
+    const targetEl = s.target === 'booking-panel-trigger'
+      ? document.querySelector('.hero-actions .btn-accent')
+      : s.target === 'view-switch'
+      ? document.getElementById('view-switch')
+      : document.getElementById(s.target);
+
+    if (targetEl) {
+      if (s.target !== 'booking-panel-trigger' && s.target !== 'view-switch') {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      setTimeout(() => positionTour(targetEl, s.pos), 300);
+    }
+  }
+
+  function positionTour(el, pos) {
+    const r = el.getBoundingClientRect();
+    const hl = document.getElementById('tour-highlight');
+    const tt = document.getElementById('tour-tooltip');
+    const pad = 8;
+    hl.style.top    = (r.top + window.scrollY - pad) + 'px';
+    hl.style.left   = (r.left - pad) + 'px';
+    hl.style.width  = (r.width + pad*2) + 'px';
+    hl.style.height = (r.height + pad*2) + 'px';
+    const ttW = 300, ttH = 180;
+    let top, left;
+    if (pos === 'bottom') {
+      top  = r.bottom + window.scrollY + 16;
+      left = Math.min(r.left, window.innerWidth - ttW - 16);
+    } else {
+      top  = r.top + window.scrollY - ttH - 16;
+      left = Math.min(r.left, window.innerWidth - ttW - 16);
+    }
+    tt.style.top  = Math.max(top, window.scrollY + 16) + 'px';
+    tt.style.left = Math.max(left, 16) + 'px';
+  }
+
+  function nextTourStep() {
+    if (tourStep < tourSteps.length - 1) { tourStep++; renderTourStep(); }
+    else endTour();
+  }
+
+  function endTour() {
+    document.getElementById('tour-overlay').classList.remove('active');
+  }
+
+  function scrollTo(id) {
+    document.getElementById(id).scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+</script>
+</body>
+</html>

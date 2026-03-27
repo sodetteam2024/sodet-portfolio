@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consultorio Salud+ — Demo SODET</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:      #080F14;
+      --bg2:     #0E1820;
+      --bg3:     #14222E;
+      --accent:  #2A8CC4;
+      --accent-l:#4AAEE8;
+      --border:  rgba(42,140,196,0.18);
+      --border2: rgba(42,140,196,0.35);
+      --purple:  #7B2FBE;
+      --text:    #E8F4FC;
+      --text-2:  #7AACCB;
+      --text-3:  #3A6480;
+      --font-h:  'Syne', sans-serif;
+      --font-b:  'DM Sans', sans-serif;
+      --radius:  12px;
+    }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font-b); font-size: 15px; line-height: 1.6; overflow-x: hidden; }
+
+    .sodet-badge { position: fixed; bottom: 20px; right: 20px; z-index: 500; background: var(--purple); color: #fff; font-family: var(--font-h); font-size: 11px; font-weight: 700; padding: 8px 14px; border-radius: 100px; text-decoration: none; letter-spacing: .06em; box-shadow: 0 4px 20px rgba(123,47,190,.4); transition: transform .2s; }
+    .sodet-badge:hover { transform: translateY(-2px); }
+
+    nav { position: sticky; top: 0; z-index: 100; background: rgba(8,15,20,.88); backdrop-filter: blur(16px); border-bottom: 0.5px solid var(--border); }
+    .nav-inner { max-width: 1000px; margin: 0 auto; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; height: 60px; }
+    .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo-mark { width: 30px; height: 30px; background: var(--accent); border-radius: 7px; display: flex; align-items: center; justify-content: center; font-family: var(--font-h); font-weight: 700; font-size: 12px; color: #fff; }
+    .nav-logo-name { font-family: var(--font-h); font-size: 16px; font-weight: 700; color: var(--text); }
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-links a { font-size: 13px; color: var(--text-2); text-decoration: none; transition: color .2s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta { background: var(--accent); color: #fff; border: none; padding: 8px 18px; border-radius: 8px; font-family: var(--font-b); font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; transition: background .2s; }
+    .nav-cta:hover { background: var(--accent-l); }
+    .back-link { font-size: 12px; color: var(--text-3); text-decoration: none; transition: color .2s; }
+    .back-link:hover { color: var(--text-2); }
+
+    /* HERO */
+    .hero { max-width: 1000px; margin: 0 auto; padding: 90px 32px 70px; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+    .hero-tag { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; display: block; }
+    .hero h1 { font-family: var(--font-h); font-size: clamp(32px,4vw,52px); font-weight: 700; line-height: 1.1; color: var(--text); margin-bottom: 18px; }
+    .hero h1 em { font-style: normal; color: var(--accent-l); }
+    .hero-p { font-size: 16px; color: var(--text-2); font-weight: 300; line-height: 1.75; margin-bottom: 32px; }
+    .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn-accent { background: var(--accent); color: #fff; border: none; padding: 13px 28px; border-radius: 10px; font-family: var(--font-b); font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: none; display: inline-block; transition: all .2s; }
+    .btn-accent:hover { background: var(--accent-l); transform: translateY(-1px); }
+    .btn-outline { background: transparent; color: var(--text-2); border: 0.5px solid var(--border2); padding: 13px 28px; border-radius: 10px; font-family: var(--font-b); font-size: 14px; cursor: pointer; text-decoration: none; display: inline-block; transition: all .2s; }
+    .btn-outline:hover { color: var(--text); border-color: var(--accent); }
+    .hero-visual { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 20px; height: 320px; display: flex; align-items: center; justify-content: center; font-size: 80px; position: relative; overflow: hidden; }
+    .hero-visual::before { content: ''; position: absolute; width: 200px; height: 200px; background: rgba(42,140,196,.1); border-radius: 50%; filter: blur(60px); }
+    .hero-badges { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+    .hero-badge-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
+    .hbi-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+    /* STATS */
+    .stats-bar { border-top: 0.5px solid var(--border); border-bottom: 0.5px solid var(--border); }
+    .stats-bar-inner { max-width: 1000px; margin: 0 auto; padding: 28px 32px; display: flex; }
+    .stat-item { flex: 1; text-align: center; border-right: 0.5px solid var(--border); padding: 0 20px; }
+    .stat-item:last-child { border-right: none; }
+    .stat-n { font-family: var(--font-h); font-size: 28px; font-weight: 700; color: var(--accent); display: block; }
+    .stat-l { font-size: 12px; color: var(--text-3); }
+
+    .container { max-width: 1000px; margin: 0 auto; padding: 0 32px; }
+    .section { padding: 72px 0; }
+    .section-tag { font-size: 11px; font-weight: 600; color: var(--accent); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 10px; display: block; }
+    .section-h { font-family: var(--font-h); font-size: clamp(24px,3vw,36px); font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.2; }
+    .section-sub { font-size: 15px; color: var(--text-2); font-weight: 300; margin-bottom: 40px; max-width: 480px; }
+    .divider { height: 0.5px; background: var(--border); }
+
+    /* ESPECIALIDADES */
+    .esp-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; }
+    .esp-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 22px 24px; display: flex; align-items: center; justify-content: space-between; transition: border-color .2s; }
+    .esp-card:hover { border-color: var(--accent); }
+    .esp-left { display: flex; align-items: center; gap: 14px; }
+    .esp-icon { font-size: 24px; }
+    .esp-name { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+    .esp-dur  { font-size: 12px; color: var(--text-3); }
+    .esp-price { font-family: var(--font-h); font-size: 18px; font-weight: 700; color: var(--accent); }
+
+    /* DOCTORES */
+    .doctores-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+    .doctor-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 24px 20px; text-align: center; transition: border-color .2s, transform .2s; }
+    .doctor-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .doctor-avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--bg3); border: 2px solid var(--border2); margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+    .doctor-name { font-family: var(--font-h); font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .doctor-esp  { font-size: 12px; color: var(--text-2); font-weight: 300; margin-bottom: 6px; }
+    .doctor-horario { font-size: 11px; color: var(--text-3); margin-bottom: 14px; }
+    .btn-agendar { display: block; background: rgba(42,140,196,.1); border: 0.5px solid var(--border2); color: var(--accent); font-family: var(--font-b); font-size: 12px; font-weight: 500; padding: 8px; border-radius: 8px; text-decoration: none; transition: all .2s; }
+    .btn-agendar:hover { background: var(--accent); color: #fff; }
+
+    /* INFO CARDS */
+    .info-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 48px; }
+    .info-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .info-card-icon { font-size: 24px; margin-bottom: 10px; }
+    .info-card-title { font-family: var(--font-h); font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+    .info-card-text { font-size: 13px; color: var(--text-2); font-weight: 300; line-height: 1.55; }
+
+    /* RESEÑAS */
+    .resenas-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+    .resena-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    .resena-stars { color: var(--accent); font-size: 13px; margin-bottom: 10px; }
+    .resena-texto { font-size: 13px; color: var(--text-2); font-weight: 300; line-height: 1.6; margin-bottom: 14px; font-style: italic; }
+    .resena-autor { font-size: 12px; font-weight: 500; color: var(--text-3); }
+
+    /* CONTACTO */
+    .contacto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+    .info-item { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 20px; }
+    .info-icon { width: 36px; height: 36px; flex-shrink: 0; background: rgba(42,140,196,.1); border: 0.5px solid var(--border2); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+    .info-text strong { display: block; font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+    .info-text span { font-size: 12px; color: var(--text-3); }
+    .mapa-placeholder { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 14px; height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+    .mapa-placeholder span { font-size: 32px; }
+    .mapa-placeholder p { font-size: 13px; color: var(--text-3); }
+
+    /* CTA */
+    .cta-final { background: var(--bg2); border: 0.5px solid var(--border2); border-radius: 20px; padding: 60px 48px; text-align: center; }
+    .cta-final h2 { font-family: var(--font-h); font-size: clamp(22px,3vw,36px); font-weight: 700; color: var(--text); margin-bottom: 14px; }
+    .cta-final p { font-size: 15px; color: var(--text-2); font-weight: 300; margin-bottom: 28px; }
+
+    footer { border-top: 0.5px solid var(--border); padding: 24px 0; }
+    .footer-inner { max-width: 1000px; margin: 0 auto; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; }
+    .footer-copy { font-size: 12px; color: var(--text-3); }
+
+    @media(max-width:768px) {
+      .hero { grid-template-columns: 1fr; } .hero-visual { display: none; }
+      .esp-grid { grid-template-columns: 1fr; }
+      .doctores-grid { grid-template-columns: repeat(2,1fr); }
+      .info-cards { grid-template-columns: 1fr; }
+      .resenas-grid { grid-template-columns: 1fr; }
+      .contacto-grid { grid-template-columns: 1fr; }
+      .stats-bar-inner { flex-wrap: wrap; } .stat-item { border-right: none; border-bottom: 0.5px solid var(--border); padding: 12px 0; }
+    }
+  </style>
+</head>
+<body>
+
+<a href="../index.html" class="sodet-badge">← SODET</a>
+
+<nav>
+  <div class="nav-inner">
+    <div style="display:flex;align-items:center;gap:16px">
+      <a href="../index.html" class="back-link">← Volver</a>
+      <div style="width:1px;height:20px;background:var(--border)"></div>
+      <a href="#" class="nav-logo">
+        <div class="nav-logo-mark">S+</div>
+        <span class="nav-logo-name">Consultorio Salud+</span>
+      </a>
+    </div>
+    <div class="nav-links">
+      <a href="#especialidades">Especialidades</a>
+      <a href="#equipo">Médicos</a>
+      <a href="#contacto">Contacto</a>
+      <a href="https://wa.me/573000000000" class="nav-cta" target="_blank">Agendar cita</a>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <div>
+    <span class="hero-tag">Bucaramanga · Atención integral</span>
+    <h1>Tu salud,<br><em>nuestra prioridad</em></h1>
+    <p class="hero-p">Atención médica de calidad con especialistas comprometidos con tu bienestar. Agenda tu cita hoy.</p>
+    <div class="hero-cta">
+      <a href="https://wa.me/573000000000?text=Hola,%20quiero%20agendar%20una%20cita" target="_blank" class="btn-accent">📲 Agendar por WhatsApp</a>
+      <a href="#especialidades" class="btn-outline">Ver especialidades</a>
+    </div>
+    <div class="hero-badges">
+      <div class="hero-badge-item"><div class="hbi-dot"></div>Lun – Sáb 7am – 6pm</div>
+      <div class="hero-badge-item"><div class="hbi-dot"></div>3 especialistas</div>
+      <div class="hero-badge-item"><div class="hbi-dot"></div>Resultados mismo día</div>
+    </div>
+  </div>
+  <div class="hero-visual">🏥</div>
+</div>
+
+<div class="stats-bar">
+  <div class="stats-bar-inner">
+    <div class="stat-item"><span class="stat-n">+10</span><span class="stat-l">Años de experiencia</span></div>
+    <div class="stat-item"><span class="stat-n">3</span><span class="stat-l">Especialistas</span></div>
+    <div class="stat-item"><span class="stat-n">+1.200</span><span class="stat-l">Pacientes atendidos</span></div>
+    <div class="stat-item"><span class="stat-n">4.8★</span><span class="stat-l">Calificación promedio</span></div>
+  </div>
+</div>
+
+<div class="container">
+  <section class="section">
+    <div class="info-cards">
+      <div class="info-card"><div class="info-card-icon">🕐</div><div class="info-card-title">Horario</div><div class="info-card-text">Lunes a viernes 7am – 6pm<br>Sábados 8am – 1pm</div></div>
+      <div class="info-card"><div class="info-card-icon">📍</div><div class="info-card-title">Ubicación</div><div class="info-card-text">Calle 35 #28-40, Cabecera<br>Bucaramanga, Santander</div></div>
+      <div class="info-card"><div class="info-card-icon">🧪</div><div class="info-card-title">Laboratorio</div><div class="info-card-text">Resultados en el día.<br>Sin cita previa para tomas.</div></div>
+    </div>
+  </section>
+</div>
+
+<div class="divider"></div>
+
+<div class="container">
+  <section class="section" id="especialidades">
+    <span class="section-tag">Especialidades</span>
+    <h2 class="section-h">¿Qué necesitas hoy?</h2>
+    <p class="section-sub">Contamos con los servicios más solicitados en un solo lugar.</p>
+    <div class="esp-grid">
+      <div class="esp-card"><div class="esp-left"><span class="esp-icon">🩺</span><div><div class="esp-name">Medicina general</div><div class="esp-dur">Consulta 20 min</div></div></div><div class="esp-price">$25.000</div></div>
+      <div class="esp-card"><div class="esp-left"><span class="esp-icon">🦷</span><div><div class="esp-name">Odontología</div><div class="esp-dur">Consulta 30 min</div></div></div><div class="esp-price">$40.000</div></div>
+      <div class="esp-card"><div class="esp-left"><span class="esp-icon">👶</span><div><div class="esp-name">Pediatría</div><div class="esp-dur">Consulta 25 min</div></div></div><div class="esp-price">$30.000</div></div>
+      <div class="esp-card"><div class="esp-left"><span class="esp-icon">🧪</span><div><div class="esp-name">Examen de laboratorio</div><div class="esp-dur">Toma de muestra</div></div></div><div class="esp-price">$15.000</div></div>
+    </div>
+  </section>
+</div>
+
+<div class="divider"></div>
+
+<div class="container">
+  <section class="section" id="equipo">
+    <span class="section-tag">Nuestros médicos</span>
+    <h2 class="section-h">Especialistas comprometidos</h2>
+    <p class="section-sub">Profesionales con experiencia y atención personalizada.</p>
+    <div class="doctores-grid">
+      <div class="doctor-card">
+        <div class="doctor-avatar">👩‍⚕️</div>
+        <div class="doctor-name">Dra. Ana Martínez</div>
+        <div class="doctor-esp">Medicina general</div>
+        <div class="doctor-horario">Lun – Vie · 7am – 3pm</div>
+        <a href="https://wa.me/573000000000?text=Hola,%20quiero%20cita%20con%20la%20Dra.%20Martínez" target="_blank" class="btn-agendar">Agendar con Dra. Martínez</a>
+      </div>
+      <div class="doctor-card">
+        <div class="doctor-avatar">👨‍⚕️</div>
+        <div class="doctor-name">Dr. Carlos Gómez</div>
+        <div class="doctor-esp">Odontología</div>
+        <div class="doctor-horario">Mar – Sáb · 8am – 5pm</div>
+        <a href="https://wa.me/573000000000?text=Hola,%20quiero%20cita%20con%20el%20Dr.%20Gómez" target="_blank" class="btn-agendar">Agendar con Dr. Gómez</a>
+      </div>
+      <div class="doctor-card">
+        <div class="doctor-avatar">👩‍⚕️</div>
+        <div class="doctor-name">Dra. Laura Ramos</div>
+        <div class="doctor-esp">Pediatría</div>
+        <div class="doctor-horario">Lun – Jue · 9am – 5pm</div>
+        <a href="https://wa.me/573000000000?text=Hola,%20quiero%20cita%20con%20la%20Dra.%20Ramos" target="_blank" class="btn-agendar">Agendar con Dra. Ramos</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="divider"></div>
+
+<div class="container">
+  <section class="section">
+    <span class="section-tag">Reseñas</span>
+    <h2 class="section-h">Lo que dicen nuestros pacientes</h2>
+    <div class="resenas-grid">
+      <div class="resena-card"><div class="resena-stars">★★★★★</div><div class="resena-texto">"La Dra. Martínez es muy profesional y explica todo con calma. Me hizo sentir tranquilo desde el primer momento."</div><div class="resena-autor">— Luis T.</div></div>
+      <div class="resena-card"><div class="resena-stars">★★★★★</div><div class="resena-texto">"El Dr. Gómez es excelente odontólogo, muy cuidadoso y sin dolor. Ya llevo 2 años siendo su paciente."</div><div class="resena-autor">— María G.</div></div>
+      <div class="resena-card"><div class="resena-stars">★★★★☆</div><div class="resena-texto">"Muy buena atención para mis hijos. La Dra. Ramos los trata con mucha paciencia. Los resultados del lab llegan el mismo día."</div><div class="resena-autor">— Andrea P.</div></div>
+    </div>
+  </section>
+</div>
+
+<div class="divider"></div>
+
+<div class="container">
+  <section class="section" id="contacto">
+    <span class="section-tag">Contacto</span>
+    <h2 class="section-h">¿Dónde estamos?</h2>
+    <div class="contacto-grid">
+      <div>
+        <div class="info-item"><div class="info-icon">📍</div><div class="info-text"><strong>Dirección</strong><span>Calle 35 #28-40, Cabecera<br>Bucaramanga, Santander</span></div></div>
+        <div class="info-item"><div class="info-icon">🕐</div><div class="info-text"><strong>Horario</strong><span>Lunes a viernes: 7:00 AM – 6:00 PM<br>Sábados: 8:00 AM – 1:00 PM</span></div></div>
+        <div class="info-item"><div class="info-icon">📲</div><div class="info-text"><strong>WhatsApp</strong><span>+57 300 000 0000</span></div></div>
+        <div class="info-item"><div class="info-icon">📧</div><div class="info-text"><strong>Correo</strong><span>contacto@saludmas.com</span></div></div>
+      </div>
+      <div class="mapa-placeholder">
+        <span>📍</span>
+        <p>Calle 35 #28-40, Cabecera</p>
+        <a href="https://maps.google.com" target="_blank" class="btn-outline" style="margin-top:8px;font-size:13px;padding:9px 18px">Ver en Google Maps</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="divider"></div>
+
+<div class="container">
+  <section class="section">
+    <div class="cta-final">
+      <h2>¿Necesitas una consulta?</h2>
+      <p>Agenda tu cita en segundos por WhatsApp. Te confirmamos disponibilidad de inmediato.</p>
+      <a href="https://wa.me/573000000000?text=Hola,%20quiero%20agendar%20una%20cita" target="_blank" class="btn-accent" style="font-size:15px;padding:14px 32px">📲 Agendar por WhatsApp</a>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <span class="footer-copy">© 2024 Consultorio Salud+ · Bucaramanga</span>
+    <span class="footer-copy">Sitio web por <span style="color:var(--accent)">SODET</span></span>
+  </div>
+</footer>
+
+</body>
+</html>
